@@ -3,20 +3,17 @@ package com.aoc.Y2026;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.*;
-import java.util.List;
-import java.util.stream.Collectors;
-
 
 public class day01 {
 
     private static final Logger logger = LogManager.getLogger(day01.class);
     private static final ArrayList<Integer> crates = new ArrayList<>();
+    private static final ArrayList<Integer> top = new ArrayList<>();
 
     public static void main(String[] args) {
         logger.info("Start Day 1");
@@ -43,7 +40,7 @@ public class day01 {
     }
 
     private static void part1(){
-        long res = 0L;
+
         Map<Integer, Integer> commons = crates.stream().reduce(
                 new HashMap<>(),
                 (hashMap, e) -> {
@@ -55,21 +52,20 @@ public class day01 {
                     return m;
                 }
         );
-        List<Integer> top = commons.entrySet().stream()
-                .sorted(Comparator.comparing(Map.Entry::getValue))
+
+       top.addAll(commons.entrySet().stream()
+                .sorted(Map.Entry.comparingByValue())
                 .map(Map.Entry::getKey)
-                .toList();
+                .toList());
 
         int size = top.size();
-        res = (long) top.getLast() * top.get(size-2) * top.get(size-3);
+        int res = top.getLast() * top.get(size-2) * top.get(size-3);
 
         logger.info("Part 1 : {}", res);
     }
 
-
     private static void part2(){
-        long max = 0;
-        logger.info("Part 2 : {}", max);
+        int least = top.getFirst() * top.get(1) * top.get(2);
+        logger.info("Part 2 : {}", least);
     }
-
 }
