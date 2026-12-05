@@ -59,17 +59,29 @@ public class day05 {
             if (test.length == 3) result = calc(calc(result, test[1]),test[2]);
             res.add(Long.parseLong(result));
         }
-        logger.info("Part 1 : {}", res.stream().reduce(Long::sum).toString());
+        logger.info("Part 1 : {}", res.stream().reduce(Long::sum).toString()); //14845
     }
 
     private static void part2(){
-        long res = 0L;
-        logger.info("Part 2 : {}", res);
+        Set<String> res = new HashSet<>();
+        res.add("0");
+        Queue<String> toCalc = new PriorityQueue<>(buttons.stream().filter(b -> b.matches("\\[\\d]") || b.matches("\\[0->\\d]")).map(s -> calc("0",s)).toList());
+        while(!toCalc.isEmpty()){
+            String value = toCalc.poll();
+            for(String button : buttons){
+                String result = calc(value, button);
+                if(result.length() <= 4 && !res.contains(result)){
+                    res.add(result);
+                    toCalc.add(result);
+                }
+            }
+        }
+        logger.info("Part 2 : {}", res.stream().map(Long::parseLong).reduce(Long::sum)); // 42224328
     }
 
     public static String calc(String in, String op) {
         String res = "0";
-        if (op.length() == 3) res = in + op.charAt(1);
+        if (op.length() == 3) res = in.equals("0") ? String.valueOf(op.charAt(1)) : in + op.charAt(1) ;
         else if (op.charAt(1) == '*') res = String.valueOf((Long.parseLong(in) * Long.parseLong(op.substring(2,3))));
         else if (op.charAt(1) == '/') res = String.valueOf(Long.parseLong(in) / Long.parseLong(op.substring(2,3)));
         else if (op.charAt(2) == '-') res = in.replace(op.charAt(1), op.charAt(4));
